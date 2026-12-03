@@ -16,26 +16,28 @@ for ((i=0;i<count*2;i+=2)); do
   count_to_id[id_count[i+1]]+="${id_count[i]},"
 done <<<"${id_count[@]}"
 
-counts=(${!count_to_id[@]}) nums=0 mult=1
-for ((i=${#counts[@]}-1;i>=0;i--)); do
-  IFS=',' read -ra highest <<<"${count_to_id[counts[i]]}"
-  for num in ${highest[@]}; do
+add_to_mult() {
+  local num
+  declare -p mult nums count_to_id counts i &>/dev/null || return 1
+  IFS=',' read -ra arr <<<"${count_to_id[counts[i]]}"
+  for num in ${arr[@]}; do
     ((mult*=num))
     ((nums++))
     ((nums >= 3 )) && break
   done
+}
+
+counts=(${!count_to_id[@]})
+nums=0 mult=1
+for ((i=${#counts[@]}-1;i>=0;i--)); do
+  add_to_mult
   ((nums >= 3 )) && break
 done
 echo sol1: $mult
 
 nums=0 mult=1
 for ((i=0;i<${#counts[@]};i++)); do
-  IFS=',' read -ra lowest <<<"${count_to_id[counts[i]]}"
-  for num in ${lowest[@]}; do
-    ((mult*=num))
-    ((nums++))
-    ((nums >= 3 )) && break
-  done
+  add_to_mult
   ((nums >= 3 )) && break
 done
 echo sol2: $mult
