@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-(( BASH_VERSINFO[0] >= 5 && (BASH_VERSINFO[0] == 5 && BASH_VERSINFO[1] >=2) )) || {
+(( BASH_VERSINFO[0] > 5 || (BASH_VERSINFO[0] == 5 && BASH_VERSINFO[1] >=2) )) || {
   echo -e "[\033[31;1mERROR\033[0m]: Need bash 5.2 or above"
   exit 1
 }
@@ -25,19 +25,20 @@ add_to_mult() {
     ((nums++))
     ((nums >= 3 )) && break
   done
+  return 0
 }
 
 counts=(${!count_to_id[@]})
 nums=0 mult=1
 for ((i=${#counts[@]}-1;i>=0;i--)); do
-  add_to_mult
+  add_to_mult || exit 1
   ((nums >= 3 )) && break
 done
 echo sol1: $mult
 
 nums=0 mult=1
 for ((i=0;i<${#counts[@]};i++)); do
-  add_to_mult
+  add_to_mult || exit 1
   ((nums >= 3 )) && break
 done
 echo sol2: $mult
